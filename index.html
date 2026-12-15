@@ -12,7 +12,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
+      padding: 14px;
       background: #0f172a;
       color: #f8fafc;
       font-family: system-ui, -apple-system, sans-serif;
@@ -27,12 +28,15 @@
       background: #1e293b;
       border: 2px solid #38bdf8;
       border-radius: 8px;
+      max-width: 100%;
+      height: auto;
     }
     .hint {
       font-size: 0.9rem;
       color: #94a3b8;
+      text-align: center;
     }
-    button {
+    #restartBtn {
       padding: 8px 16px;
       border: none;
       border-radius: 6px;
@@ -40,6 +44,36 @@
       color: #052e16;
       font-weight: 700;
       cursor: pointer;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .ctrl-row {
+      display: flex;
+      gap: 8px;
+    }
+    .ctrl-btn {
+      width: 56px;
+      height: 56px;
+      border: 1px solid #38bdf8;
+      border-radius: 10px;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .ctrl-btn:active {
+      background: #38bdf8;
+      color: #0f172a;
+      transform: scale(0.95);
     }
   </style>
 </head>
@@ -50,8 +84,17 @@
     <div id="status">Playing</div>
   </div>
   <canvas id="board" width="400" height="400"></canvas>
-  <div class="hint">Arrow Keys ya WASD se khelo • Restart ke liye R dabao</div>
+  <div class="hint">Arrow Keys, WASD ya buttons se khelo • Restart ke liye R dabao</div>
   <button id="restartBtn" type="button">Restart</button>
+
+  <div class="controls" aria-label="Touch Controls">
+    <button class="ctrl-btn" type="button" data-dx="0" data-dy="-1" aria-label="Up">▲</button>
+    <div class="ctrl-row">
+      <button class="ctrl-btn" type="button" data-dx="-1" data-dy="0" aria-label="Left">◀️</button>
+      <button class="ctrl-btn" type="button" data-dx="0" data-dy="1" aria-label="Down">▼</button>
+      <button class="ctrl-btn" type="button" data-dx="1" data-dy="0" aria-label="Right">▶️</button>
+    </div>
+  </div>
 
   <script>
     const GRID_W = 20;
@@ -143,11 +186,21 @@
     }
 
     document.addEventListener("keydown", (e) => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) {
+        e.preventDefault();
+      }
       if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") changeDirection(0, -1);
       else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") changeDirection(0, 1);
       else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") changeDirection(-1, 0);
       else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") changeDirection(1, 0);
       else if (e.key === "r" || e.key === "R") initGame();
+    });
+
+    document.querySelectorAll(".ctrl-btn").forEach((btn) => {
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        changeDirection(Number(btn.dataset.dx), Number(btn.dataset.dy));
+      });
     });
 
     restartBtn.addEventListener("click", initGame);
