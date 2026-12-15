@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snake Game — C Logic + Browser Play</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .hud {
+      display: flex;
+      gap: 24px;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    canvas {
+      background: #1e293b;
+      border: 2px solid #38bdf8;
+      border-radius: 8px;
+    }
+    .hint {
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Snake Game</h1>
+  <div class="hud">
+    <div>Score: <span id="score">0</span></div>
+    <div id="status">Playing</div>
+  </div>
+  <canvas id="board" width="400" height="400"></canvas>
+  <div class="hint">Arrow Keys ya WASD se khelo • Restart ke liye R dabao</div>
+  <button id="restartBtn" type="button">Restart</button>
+
+  <script>
+    const GRID_W = 20;
+    const GRID_H = 20;
+    const TILE = 20;
+
+    const canvas = document.getElementById("board");
+    const ctx = canvas.getContext("2d");
+    const scoreEl = document.getElementById("score");
+    const statusEl = document.getElementById("status");
+    const restartBtn = document.getElementById("restartBtn");
+
+    let snake, dx, dy, food, score, isGameOver, loopId;
+
+    function spawnFood() {
+      let onSnake = true;
+      while (onSnake) {
+        food = {
+          x: Math.floor(Math.random() * GRID_W),
+          y: Math.floor(Math.random() * GRID_H)
+        };
+        onSnake = snake.some(seg => seg.x === food.x && seg.y === food.y);
+      }
+    }
+
+    function initGame() {
+      snake = [
+        { x: 10, y: 10 },
+        { x: 9, y: 10 },
+        { x: 8, y: 10 }
+      ];
+      dx = 1;
+      dy = 0;
+      score = 0;
+      isGameOver = false;
+      scoreEl.textContent = score;
+      statusEl.textContent = "Playing";
+      spawnFood();
+    }
+
+    function changeDirection(ndx, ndy) {
+      if (dx + ndx === 0 && dy + ndy === 0) return;
+      dx = ndx;
+      dy = ndy;
+    }
+
+    function stepGame() {
+      if (isGameOver) return;
+
+      const nextHead = { x: snake[0].x + dx, y: snake[0].y + dy };
+
+      if (
+        nextHead.x < 0 || nextHead.x >= GRID_W ||
+        nextHead.y < 0 || nextHead.y >= GRID_H
+      ) {
+        isGameOver = true;
+        statusEl.textContent = "Game Over!";
+        return;
+      }
+
+      if (snake.some(seg => seg.x === nextHead.x && seg.y === nextHead.y)) {
+        isGameOver = true;
+        statusEl.textContent = "Game Over!";
+        return;
+      }
+
+      snake.unshift(nextHead);
+
+      if (nextHead.x === food.x && nextHead.y === food.y) {
+        score += 10;
+        scoreEl.textContent = score;
+        spawnFood();
+      } else {
+        snake.pop();
+      }
+    }
+
+    function draw() {
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(food.x * TILE + 2, food.y * TILE + 2, TILE - 4, TILE - 4);
+
+      snake.forEach((seg, idx) => {
+        ctx.fillStyle = idx === 0 ? "#4ade80" : "#22c55e";
+        ctx.fillRect(seg.x * TILE + 1, seg.y * TILE + 1, TILE - 2, TILE - 2);
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") changeDirection(0, -1);
+      else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") changeDirection(0, 1);
+      else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") changeDirection(-1, 0);
+      else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") changeDirection(1, 0);
+      else if (e.key === "r" || e.key === "R") initGame();
+    });
+
+    restartBtn.addEventListener("click", initGame);
+
+    initGame();
+    draw();
+    clearInterval(loopId);
+    loopId = setInterval(() => {
+      stepGame();
+      draw();
+    }, 120);
+  </script>
+</body>
+</html>
